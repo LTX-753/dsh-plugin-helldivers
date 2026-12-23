@@ -1,0 +1,1329 @@
+/* ============================================================================
+   HELLDIVERS 2 — PART 3: GALACTIC WAR HUD (floating DSS ball + panel)
+   ----------------------------------------------------------------------------
+   Collapsed state is a floating "Democracy Space Station" orb showing the live
+   Helldiver count; clicking it opens the full war panel. Data comes from the
+   game's own API through the host half of this plugin.
+
+   Everything is scoped under #hd2hud (or the hd2-* brand classes) so nothing
+   can collide with application styles, and nothing depends on build-hashed
+   CSS-module class names.
+
+   Icons are the game's own textures: tools/filediver pulls them out of the
+   install, _prepare-icons.py crops them to white-on-alpha masks, and
+   build-theme.ps1 inlines them as base64 at the icon marker below.
+   Masks are applied with `mask` (not `background`) so they take their colour
+   from CSS and can follow the light/dark theme.
+   ========================================================================== */
+
+/* ---- root: a bare fixed anchor; the ball or the panel fills it ---- */
+#hd2hud,
+#hd2hud * { box-sizing: border-box; }
+
+#hd2hud {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  font-family: "Rajdhani", "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: #F2F2F4;
+}
+
+#hd2hud[data-mode="ball"] .hd2-panel { display: none; }
+#hd2hud[data-mode="panel"] .hd2-ball { display: none; }
+
+/* ============================================================================
+   FLOATING DSS BALL
+   ========================================================================== */
+
+.hd2-ball {
+  all: unset;
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  cursor: pointer;
+  border-radius: 50% !important;
+  background:
+    radial-gradient(circle at 50% 38%, #22242B 0%, #0C0D10 68%);
+  border: 1.5px solid rgba(255, 233, 0, 0.6);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.75),
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    0 0 12px rgba(255, 233, 0, 0.18);
+  animation: hd2-beacon 3s ease-in-out infinite;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hd2-ball:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.75),
+    0 8px 24px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(255, 233, 0, 0.5);
+}
+
+.hd2-ball:active { transform: translateY(0) scale(0.98); }
+
+@keyframes hd2-beacon {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 233, 0, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 233, 0, 0.46);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd2-ball { animation: none; }
+}
+
+/* the real Super Earth emblem, rendered as a mask so it takes our colour */
+#hd2hud .hd2-orb-icon {
+  position: absolute;
+  inset: 7px;
+  width: auto;
+  height: auto;
+  background-color: #FFE900;
+  -webkit-mask: var(--hd2-ico) center / contain no-repeat;
+          mask: var(--hd2-ico) center / contain no-repeat;
+}
+
+/* live Helldiver count riding under the orb */
+.hd2-badge {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  background: #FFE900;
+  color: #0C0D10;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 14px;
+  white-space: nowrap;
+  border-radius: 2px !important;
+  font-variant-numeric: tabular-nums;
+}
+.hd2-badge[hidden] { display: none; }
+
+/* ============================================================================
+   WAR PANEL
+   ========================================================================== */
+
+.hd2-panel {
+  display: flex;
+  flex-direction: column;
+  width: 348px;
+  max-height: min(74vh, 720px);
+  background: #0C0D10;
+  border: 1px solid rgba(255, 233, 0, 0.42);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 10px 30px rgba(0, 0, 0, 0.6);
+  border-radius: 0 !important;
+  overflow: hidden;
+}
+
+.hd2-stripe {
+  flex: none;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, #FFE900 0 8px, #0C0D10 8px 16px);
+}
+
+.hd2-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  background: linear-gradient(180deg, rgba(255, 233, 0, 0.1), rgba(255, 233, 0, 0));
+  border-bottom: 1px solid rgba(255, 233, 0, 0.28);
+}
+
+.hd2-star { color: #FFE900; font-size: 13px; line-height: 1; }
+
+.hd2-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #FFE900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hd2-btn {
+  flex: none;
+  all: unset;
+  cursor: pointer;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  color: #C7C8CC;
+  border: 1px solid rgba(255, 233, 0, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.hd2-btn:hover { color: #0C0D10; background: #FFE900; }
+
+.hd2-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 9px 9px;
+}
+
+.hd2-sec { margin-bottom: 9px; }
+.hd2-sec:last-child { margin-bottom: 0; }
+
+.hd2-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+  font-weight: 700;
+  color: #FFE900;
+  border-bottom: 1px solid rgba(255, 233, 0, 0.22);
+  padding-bottom: 2px;
+  margin-bottom: 5px;
+}
+.hd2-label > span:last-child { color: #82848A; letter-spacing: 0.06em; }
+
+.hd2-brief { color: #C7C8CC; font-size: 11px; margin-bottom: 5px; }
+
+.hd2-task {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+.hd2-task .hd2-mark { flex: none; font-weight: 700; }
+.hd2-task .hd2-pname { flex: 1; min-width: 0; }
+.hd2-ok { color: #86D86A; }
+.hd2-pending { color: #FFA100; }
+
+.hd2-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  padding: 1px 0;
+}
+.hd2-kv > span { color: #82848A; text-transform: uppercase; letter-spacing: 0.06em; }
+.hd2-kv > b { color: #FFFFFF; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.hd2-row { margin-bottom: 6px; }
+.hd2-row:last-child { margin-bottom: 0; }
+.hd2-rowtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.hd2-pname {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hd2-faction { flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
+.hd2-bar {
+  position: relative;
+  height: 6px;
+  margin-top: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.hd2-bar > i { display: block; height: 100%; }
+.hd2-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #82848A;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd2-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  color: #61646C;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hd2-live { display: inline-flex; align-items: center; gap: 5px; }
+.hd2-dot { width: 6px; height: 6px; border-radius: 50% !important; background: #86D86A; flex: none; }
+.hd2-err { color: #F26A5A; font-weight: 700; }
+.hd2-muted { color: #61646C; }
+
+@media (max-width: 720px) {
+  .hd2-panel { width: min(300px, calc(100vw - 24px)); }
+}
+
+/* ============================================================================
+   SIDEBAR BRAND (driven by helldivers-brand.js)
+   The whale mark becomes the Helldivers badge taken straight out of the game;
+   the DeepSeek vector wordmark becomes the HELLDIVERS callsign.
+   ========================================================================== */
+
+.hd2-emblem {
+  display: block;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  background: var(--hd2-img) center / contain no-repeat;
+}
+
+.hd2-wordmark {
+  display: inline-block;
+  flex: none;
+  font-family: "Rajdhani", "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #F2F2F4;
+  white-space: nowrap;
+}
+/* The numeral is separated by margin, not by a leading space: HTML collapses
+   whitespace at inline-box boundaries unreliably, and an explicit gap is what
+   the wordmark lockup wants anyway. */
+.hd2-wordmark > b {
+  color: #FFE900;
+  font-weight: 700;
+  margin-left: 0.34em;
+}
+
+/* Light theme: pure Super Earth yellow loses contrast on paper, so the marks
+   and the accent numeral step down to a deeper gold. */
+body:not([data-ds-dark-theme]) .hd2-emblem { background-color: #8A7600; }
+body:not([data-ds-dark-theme]) .hd2-wordmark { color: #24262B; }
+body:not([data-ds-dark-theme]) .hd2-wordmark > b { color: #8A7600; }
+
+/* ============================================================================
+   银河星图 / STAR MAP
+   Every planet the war reports, at its real galactic position. Each world is a
+   node: dark core, owner-coloured ring, size = Helldivers fighting there, soft
+   halo when contested, name underneath. Symbology is written in CSS pixels and
+   converted to map units through --hd2u (frame) and --hd2ik (zoom), so pushing
+   in spreads the galaxy out and reveals more names instead of inflating blobs.
+   ========================================================================== */
+
+#hd2hud .hd2-map {
+  position: relative;
+  margin: 0 0 8px;
+  border: 1px solid rgba(255, 233, 0, 0.22);
+  background: #07080B;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#hd2hud .hd2-map-svg {
+  --hd2u: 1;
+  --hd2ik: 1;
+  --hd2ig: 1;
+  --hd2iw: 1;
+  --hd2lab: 7.4;
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#hd2hud .hd2-map-svg.hd2-grabbing { cursor: grabbing; }
+
+#hd2hud .hd2-map-grid line { stroke: rgba(255, 233, 0, 0.07); stroke-width: 0.6; }
+
+/* ---- supply lines ---- */
+#hd2hud .hd2-map-links { pointer-events: none; }
+#hd2hud .hd2-map-link,
+#hd2hud .hd2-map-link-hot {
+  stroke-width: calc(0.6px * var(--hd2u) * var(--hd2ig));
+  stroke-linecap: round;
+}
+#hd2hud .hd2-map-link { stroke: rgba(255, 255, 255, 0.10); }
+#hd2hud .hd2-map-link-hot { stroke: rgba(255, 255, 255, 0.30); }
+
+/* ---- planet glyphs ---- */
+#hd2hud .hd2-map-planets { pointer-events: none; }
+#hd2hud .hd2-map-glow {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2iw));
+  pointer-events: none;
+}
+#hd2hud .hd2-map-glow-dim { opacity: 0.42; }
+#hd2hud .hd2-map-planet {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2ig));
+  fill: #0A0B0F;
+  stroke-width: calc(1.3px * var(--hd2u) * var(--hd2ig));
+  pointer-events: none;
+}
+#hd2hud .hd2-map-core {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2ig));
+  pointer-events: none;
+}
+#hd2hud .hd2-map-home {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2ig));
+  fill: none;
+  stroke: #FFE900;
+  stroke-width: calc(1px * var(--hd2u) * var(--hd2ig));
+  stroke-dasharray: calc(2px * var(--hd2u) * var(--hd2ig)) calc(2px * var(--hd2u) * var(--hd2ig));
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Major Order targets breathe */
+#hd2hud .hd2-map-mo {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2ig));
+  fill: none;
+  stroke: #FFE900;
+  stroke-width: calc(1.5px * var(--hd2u) * var(--hd2ig));
+  animation: hd2-mo-pulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hd2-mo-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* defense alerts throb — the most urgent thing on the board */
+#hd2hud .hd2-map-alert {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2ig));
+  fill: none;
+  stroke-width: calc(1.8px * var(--hd2u) * var(--hd2ig));
+  animation: hd2-alert-pulse 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hd2-alert-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hd2hud .hd2-map-mo,
+  #hd2hud .hd2-map-alert,
+  #hd2hud .hd2-map-sel { animation: none; }
+}
+
+/* ---- enemy push vectors ---- */
+#hd2hud .hd2-map-attacks { pointer-events: none; }
+#hd2hud .hd2-map-attack {
+  stroke: rgba(242, 106, 90, 0.62);
+  stroke-width: calc(1.1px * var(--hd2u) * var(--hd2ig));
+  stroke-dasharray: calc(3.2px * var(--hd2u) * var(--hd2ig)) calc(2.6px * var(--hd2u) * var(--hd2ig));
+  stroke-linecap: round;
+}
+
+/* ---- the DSS: a gold diamond on the world it orbits ---- */
+#hd2hud .hd2-map-dss { pointer-events: none; }
+#hd2hud .hd2-map-dss-mark {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(calc(var(--hd2u) * var(--hd2ig)));
+  fill: rgba(255, 233, 0, 0.14);
+  stroke: #FFE900;
+  stroke-width: 1.3px;
+  animation: hd2-dss-pulse 2.4s ease-in-out infinite;
+}
+@keyframes hd2-dss-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+/* ---- progress arcs: liberation / defense around the world it applies to ----
+   The path is authored in CSS pixels around the planet's own origin and scaled
+   into map units here, so it tracks the glyph exactly at any zoom. */
+#hd2hud .hd2-map-arcs { pointer-events: none; }
+#hd2hud .hd2-map-arc {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(calc(var(--hd2u) * var(--hd2ig)));
+  fill: none;
+  stroke-width: var(--hd2sw, 1.9px);
+  stroke-linecap: round;
+  opacity: 0.95;
+}
+
+/* ---- names: always drawn, revealed by zoom tier ---- */
+#hd2hud .hd2-map-labels { pointer-events: none; }
+#hd2hud .hd2-map-label {
+  font-family: "Rajdhani", "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+  font-size: calc(var(--hd2lab) * var(--hd2u) * var(--hd2ik) * 1px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  paint-order: stroke;
+  stroke: #06070A;
+  stroke-width: calc(2.1px * var(--hd2u) * var(--hd2ik));
+  stroke-linejoin: round;
+  transform: translateY(calc((var(--hd2lab) * 0.72px + 3.4px) * var(--hd2u) * var(--hd2ik)));
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#hd2hud .hd2-map-svg[data-zoom="1"] .hd2-lv0 { opacity: 1; }
+#hd2hud .hd2-map-svg[data-zoom="2"] .hd2-lv0,
+#hd2hud .hd2-map-svg[data-zoom="2"] .hd2-lv1 { opacity: 1; }
+#hd2hud .hd2-map-svg[data-zoom="3"] .hd2-map-label { opacity: 1; }
+#hd2hud .hd2-lv1 { fill-opacity: 0.92; }
+#hd2hud .hd2-lv2 { fill-opacity: 0.8; }
+
+/* ---- pointer target ---- */
+#hd2hud .hd2-map-hit {
+  r: calc(7px * var(--hd2u) * var(--hd2ig));
+  fill: #FFE900;
+  fill-opacity: 0;
+  stroke: #FFE900;
+  stroke-opacity: 0;
+  stroke-width: calc(0.9px * var(--hd2u) * var(--hd2ig));
+  cursor: pointer;
+  pointer-events: all;
+}
+#hd2hud .hd2-map-hit:hover { fill-opacity: 0.13; stroke-opacity: 0.8; }
+
+/* selection ring */
+#hd2hud .hd2-map-sel {
+  r: calc(var(--hd2r) * var(--hd2u) * var(--hd2ig));
+  fill: none;
+  stroke: #FFE900;
+  stroke-width: calc(1.5px * var(--hd2u) * var(--hd2ig));
+  animation: hd2-sel-pulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hd2-sel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* hover readout: planet, owner and troop count for whatever is under the
+   pointer, so the map answers questions instead of just glowing */
+#hd2hud .hd2-map-readout {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 7px 2px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: #C7C8CC;
+  background: linear-gradient(180deg, rgba(7, 8, 11, 0) 0%, rgba(7, 8, 11, 0.92) 42%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   阵营态势 / FACTION BALANCE
+   ========================================================================== */
+
+#hd2hud .hd2-facbar { margin: 0 0 10px; }
+#hd2hud .hd2-facbar-track {
+  display: flex;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+#hd2hud .hd2-facbar-seg { display: block; height: 100%; transition: width 0.4s ease; }
+#hd2hud .hd2-facbar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 11px;
+  margin-top: 5px;
+}
+#hd2hud .hd2-facbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: #82848A;
+}
+#hd2hud .hd2-facbar-dot { width: 6px; height: 6px; border-radius: 50% !important; flex: none; }
+#hd2hud .hd2-facbar-name { letter-spacing: 0.06em; }
+#hd2hud .hd2-facbar-item > b { color: #FFFFFF; font-variant-numeric: tabular-nums; }
+
+/* ============================================================================
+   Polish: faction accent rail on each row, smooth bar growth
+   ========================================================================== */
+
+#hd2hud .hd2-row {
+  border-left: 2px solid rgba(255, 255, 255, 0.12);
+  padding-left: 7px;
+  margin-left: -9px;
+  transition: border-color 0.25s ease;
+}
+#hd2hud .hd2-bar > i { transition: width 0.5s ease; }
+
+/* ============================================================================
+   星图交互 / INTERACTIVE STAR MAP
+   Wheel to zoom, drag to pan, click a planet for its dossier, ⤢ for the
+   full-screen strategic view.
+   ========================================================================== */
+
+/* control cluster: top-right inside the frame */
+#hd2hud .hd2-map-ctrl {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#hd2hud .hd2-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #E6E7EA;
+  background: rgba(8, 9, 12, 0.85);
+  border: 1px solid rgba(255, 233, 0, 0.35);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+#hd2hud .hd2-map-btn:hover,
+#hd2hud .hd2-map-btn:focus-visible {
+  color: #0A0B0E;
+  background: #FFE900;
+  border-color: #FFE900;
+  outline: none;
+}
+#hd2hud .hd2-map-scale {
+  min-width: 32px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: #82848A;
+  font-variant-numeric: tabular-nums;
+}
+
+/* planet dossier */
+#hd2hud .hd2-map-detail {
+  display: none;
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 22px;
+  z-index: 4;
+  padding: 6px 8px 7px;
+  background: rgba(8, 9, 12, 0.96);
+  border: 1px solid rgba(255, 233, 0, 0.4);
+  border-left: 2px solid #FFE900;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+#hd2hud .hd2-map-detail-on { display: block; }
+#hd2hud .hd2-map-detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+#hd2hud .hd2-map-detail-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+#hd2hud .hd2-map-detail-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+}
+#hd2hud .hd2-map-detail-row { display: contents; }
+#hd2hud .hd2-map-detail-k {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #82848A;
+  white-space: nowrap;
+}
+#hd2hud .hd2-map-detail-v {
+  font-size: 10px;
+  color: #F2F2F4;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#hd2hud .hd2-map-tag {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 5px;
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+#hd2hud .hd2-map-tag + .hd2-map-tag { margin-left: 4px; }
+#hd2hud .hd2-tag-mo {
+  color: #FFE900;
+  background: rgba(255, 233, 0, 0.1);
+  border: 1px solid rgba(255, 233, 0, 0.45);
+}
+#hd2hud .hd2-tag-alert {
+  color: #F26A5A;
+  background: rgba(242, 106, 90, 0.1);
+  border: 1px solid rgba(242, 106, 90, 0.5);
+}
+#hd2hud .hd2-map-nb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+  margin-top: 5px;
+}
+#hd2hud .hd2-map-nb-title {
+  width: 100%;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #82848A;
+}
+#hd2hud .hd2-map-nb-item {
+  padding: 1px 4px;
+  font-size: 9.5px;
+  color: #C7C8CC;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* ============================================================================
+   全屏星图 / FULL-SCREEN STRATEGIC MAP
+   ========================================================================== */
+
+#hd2hud .hd2-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(4, 5, 7, 0.88);
+}
+#hd2hud .hd2-overlay-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 88vh);
+  max-height: 94vh;
+  background: #0C0D10;
+  border: 1px solid rgba(255, 233, 0, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+#hd2hud .hd2-overlay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  background: rgba(255, 233, 0, 0.06);
+  border-bottom: 1px solid rgba(255, 233, 0, 0.24);
+}
+#hd2hud .hd2-overlay-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #FFE900;
+}
+#hd2hud .hd2-overlay-close { min-width: 22px; height: 22px; font-size: 12px; }
+#hd2hud .hd2-map-full {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  border: none;
+}
+#hd2hud .hd2-map-full .hd2-map-svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+#hd2hud .hd2-map-full .hd2-map-detail {
+  left: auto;
+  right: 10px;
+  width: 300px;
+}
+#hd2hud .hd2-map-full .hd2-map-readout { font-size: 10.5px; padding: 5px 9px 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #hd2hud .hd2-map-sel { animation: none; }
+}
+
+body:not([data-ds-dark-theme]) #hd2hud .hd2-map-detail { background: #FFFFFF; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-map-detail-name { color: #0C0D10; }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-map-detail-v { color: #1E2026; }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-map-btn { background: #FFFFFF; color: #1E2026; }
+
+/* ============================================================================
+   游戏素材 / ASSETS EXTRACTED FROM THE GAME
+   Icons come out of the install with tools/filediver, are cropped to their
+   content box by _prepare-icons.py, and are base64-inlined below by
+   build-theme.ps1. Masks are pure white + alpha so the theme can tint them.
+   ========================================================================== */
+
+.hd2-ico {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--hd2-ico) center / contain no-repeat;
+          mask: var(--hd2-ico) center / contain no-repeat;
+  vertical-align: -0.15em;
+}
+.hd2-img {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: var(--hd2-img) center / contain no-repeat;
+  vertical-align: -0.15em;
+}
+
+/* generated per-icon variable rules — replaced at build time */
+/* __HD2_ICONS__ */
+
+/* ---- update masthead: the real title treatment --------------------------- */
+#hd2hud .hd2-mast {
+  position: relative;
+  margin: 0 0 9px;
+  padding: 9px 10px 7px;
+  border-bottom: 1px solid rgba(255, 233, 0, 0.14);
+  background: linear-gradient(180deg, rgba(255, 233, 0, 0.07) 0%, rgba(255, 233, 0, 0) 92%);
+}
+#hd2hud .hd2-mast-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 420 / 117;
+  background-color: #FFE900;
+  -webkit-mask: var(--hd2-ico) center / contain no-repeat;
+          mask: var(--hd2-ico) center / contain no-repeat;
+  opacity: 0.96;
+}
+#hd2hud .hd2-mast-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #82848A;
+}
+#hd2hud .hd2-mast-sub > b { color: #FFE900; font-weight: 700; }
+
+/* ---- faction glyphs used inside rows and legends ------------------------- */
+#hd2hud .hd2-fico { width: 13px; height: 13px; }
+#hd2hud .hd2-fico-sm { width: 11px; height: 11px; }
+
+/* ---- kill tally board ---------------------------------------------------- */
+#hd2hud .hd2-kills { margin-top: 8px; }
+#hd2hud .hd2-kill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0 2px;
+}
+#hd2hud .hd2-kill-ico { width: 15px; height: 15px; }
+#hd2hud .hd2-kill-name {
+  flex: 1;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #A9ABB2;
+}
+#hd2hud .hd2-kill-v {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #F2F2F4;
+}
+#hd2hud .hd2-kill-track {
+  position: relative;
+  height: 3px;
+  margin: -1px 0 3px 21px;
+  background: rgba(255, 255, 255, 0.07);
+}
+#hd2hud .hd2-kill-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  transition: width 0.5s ease;
+}
+
+/* ---- DSS space station --------------------------------------------------- */
+#hd2hud .hd2-dss-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border: 1px solid rgba(255, 233, 0, 0.24);
+  background: linear-gradient(120deg, rgba(255, 233, 0, 0.07) 0%, rgba(255, 233, 0, 0) 70%);
+}
+#hd2hud .hd2-dss-ship {
+  width: 26px;
+  height: 48px;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 5px rgba(255, 233, 0, 0.35));
+}
+#hd2hud .hd2-dss-body { flex: 1; min-width: 0; }
+#hd2hud .hd2-dss-where {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#hd2hud .hd2-dss-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+#hd2hud .hd2-dss-troops { color: #A9ABB2; font-variant-numeric: tabular-nums; }
+
+/* live support + rotation, as two labelled rows so neither is buried */
+#hd2hud .hd2-dss-live,
+#hd2hud .hd2-dss-rot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px 0;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+}
+#hd2hud .hd2-dss-live-k,
+#hd2hud .hd2-dss-rot-k { color: #82848A; text-transform: uppercase; }
+#hd2hud .hd2-dss-live-v {
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFE900;
+  font-variant-numeric: tabular-nums;
+}
+#hd2hud .hd2-dss-rot-v { color: #E6E7EA; font-variant-numeric: tabular-nums; }
+
+/* the station's tactical actions, each explained */
+#hd2hud .hd2-dss-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+#hd2hud .hd2-dss-act {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid rgba(255, 233, 0, 0.35);
+}
+#hd2hud .hd2-dss-act-ico { width: 24px; height: 24px; }
+#hd2hud .hd2-dss-act-body { flex: 1; min-width: 0; }
+#hd2hud .hd2-dss-act-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFE900;
+}
+#hd2hud .hd2-dss-act-desc {
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: #A9ABB2;
+}
+#hd2hud .hd2-dss-hint {
+  margin-top: 6px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: #6F7178;
+}
+
+/* ---- joint operations ---------------------------------------------------- */
+#hd2hud .hd2-joint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 6px;
+}
+#hd2hud .hd2-joint-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: #DCDDE0;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+#hd2hud .hd2-joint-item > .hd2-ico { width: 10px; height: 10px; color: #FFE900; }
+
+/* section headers carry the same glyph language as the game */
+#hd2hud .hd2-label-main { display: inline-flex; align-items: center; gap: 5px; }
+#hd2hud .hd2-sec-ico { width: 11px; height: 11px; color: #FFE900; }
+/* icon alignment inside the existing rows */
+#hd2hud .hd2-faction { display: inline-flex; align-items: center; gap: 3px; }
+#hd2hud .hd2-kv > span { display: inline-flex; align-items: center; gap: 5px; }
+#hd2hud .hd2-kv-ico { width: 12px; height: 12px; }
+#hd2hud .hd2-map-detail-v { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+#hd2hud .hd2-facbar-item > .hd2-ico { margin-right: 1px; }
+/* light theme: the badges keep their colour, just calmer */
+body:not([data-ds-dark-theme]) .hd2-emblem { filter: saturate(0.75) brightness(0.9); }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-dss-where { color: #0C0D10; }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-kill-v { color: #16181D; }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-joint-item { color: #24262B; }
+body:not([data-ds-dark-theme]) #hd2hud .hd2-mast-logo { background-color: #8A7600; }
+
+
+
+
+/* ============================================================================
+   V2 — 星系战争 (canvas map layout, after the in-game Galactic War HUD)
+   ========================================================================== */
+
+.hd2-panel {
+  width: 374px;
+  max-height: min(84vh, 860px);
+  background: #070A10;
+  border-color: rgba(255, 233, 0, 0.32);
+}
+.hd2-head { padding: 8px 10px; gap: 8px; }
+.hd2-head-mark { width: 18px; height: 18px; color: #FFE900; }
+.hd2-title { font-size: 14px; letter-spacing: 0.22em; }
+.hd2-body { padding: 10px 11px 10px; }
+
+/* the release masthead: smaller now that the war screen is the focus */
+.hd2-mast { padding: 8px 11px 5px; margin-bottom: 6px; }
+.hd2-mast-logo { width: 64%; margin: 0 auto; }
+.hd2-mast-sub { margin-top: 3px; font-size: 8.5px; }
+
+/* ---- the four headline numbers ---- */
+.hd2-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 12px;
+  margin: 0 0 11px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.hd2-stat { min-width: 0; }
+.hd2-stat-k {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8791A0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hd2-stat-v {
+  margin-top: 1px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- canvas map ---- */
+.hd2-mapstage {
+  position: relative;
+  margin: 0 0 8px;
+  border: 1px solid rgba(255, 233, 0, 0.18);
+  background: #04070C;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+}
+.hd2-mapon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hd2-mapon.hd2-grabbing { cursor: grabbing; }
+
+.hd2-maptip {
+  position: absolute;
+  z-index: 6;
+  display: none;
+  pointer-events: none;
+  min-width: 118px;
+  max-width: 210px;
+  padding: 6px 8px 5px;
+  background: rgba(5, 10, 16, 0.95);
+  border: 1px solid rgba(255, 233, 0, 0.38);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.55);
+}
+.hd2-tip-k { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #8791A0; }
+.hd2-tip-v { font-size: 13.5px; font-weight: 700; color: #FFFFFF; line-height: 1.25; }
+.hd2-tip-s { font-size: 9.5px; color: #C3C8D0; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+/* legend under the map */
+.hd2-legend { margin: 0 0 10px; }
+.hd2-legend .hd2-facbar-track { height: 5px; }
+.hd2-legend-items { display: flex; flex-wrap: wrap; gap: 4px 11px; margin-top: 5px; }
+.hd2-legend-item { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #97A0AC; }
+.hd2-legend-item > .hd2-ico { width: 12px; height: 12px; }
+.hd2-legend-item > b { color: #FFFFFF; font-variant-numeric: tabular-nums; font-size: 10.5px; }
+
+/* ---- contextual dossier ---- */
+.hd2-detail { margin: 0 0 10px; }
+.hd2-detail-hint {
+  padding: 9px 10px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #727C89;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.hd2-linkbtn {
+  all: unset;
+  display: inline-block;
+  margin-top: 8px;
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #FFE900;
+  border-bottom: 1px solid rgba(255, 233, 0, 0.4);
+}
+.hd2-linkbtn:hover { color: #FFFFFF; border-bottom-color: #FFFFFF; }
+
+/* planet card */
+.hd2-pc {
+  padding: 9px 10px 8px;
+  border: 1px solid rgba(255, 233, 0, 0.26);
+  border-left: 3px solid #FFE900;
+  background: linear-gradient(160deg, rgba(255, 233, 0, 0.055) 0%, rgba(255, 233, 0, 0) 55%), #0A0D13;
+}
+.hd2-pc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; }
+.hd2-pc-fac { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; letter-spacing: 0.05em; }
+.hd2-pc-sec { color: #8791A0; letter-spacing: 0.05em; white-space: nowrap; }
+.hd2-pc-name { margin-top: 2px; font-size: 19px; font-weight: 700; letter-spacing: 0.03em; color: #FFFFFF; line-height: 1.2; }
+.hd2-pc-kind { margin-top: 1px; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #FFE900; }
+.hd2-pc-desc { margin-top: 5px; font-size: 10.5px; line-height: 1.5; color: #B7BDC7; }
+.hd2-pc-metrics { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 7px; }
+.hd2-pc-metric { display: flex; flex-direction: column; }
+.hd2-pc-k { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: #8791A0; white-space: nowrap; }
+.hd2-pc-v { font-size: 13px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.hd2-pc-bar { margin: 6px 0 0; height: 5px; }
+.hd2-pc-sub { margin-top: 8px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #8791A0; }
+.hd2-pc-fx { margin-top: 4px; display: flex; flex-direction: column; gap: 5px; }
+.hd2-fx { border-left: 2px solid rgba(255, 233, 0, 0.32); padding-left: 6px; }
+.hd2-fx-name { font-size: 10.5px; font-weight: 700; color: #E9EAED; line-height: 1.3; }
+.hd2-fx-desc { font-size: 9.5px; line-height: 1.45; color: #98A0AB; }
+
+/* sector card */
+.hd2-sc {
+  padding: 9px 10px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 3px solid #FFE900;
+  background: #0A0D13;
+}
+.hd2-sc-head { display: flex; align-items: center; gap: 8px; }
+.hd2-sc-glyph { width: 24px; height: 24px; }
+.hd2-sc-names { flex: 1; min-width: 0; }
+.hd2-sc-name { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; color: #FFFFFF; line-height: 1.25; }
+.hd2-sc-fac { font-size: 9.5px; letter-spacing: 0.08em; font-weight: 700; }
+.hd2-sc-stat { text-align: right; flex: none; }
+.hd2-sc-stat > b { display: block; font-size: 15px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.hd2-sc-stat > span { display: block; font-size: 8.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #8791A0; }
+.hd2-sc-sum { margin: 5px 0 2px; font-size: 9.5px; letter-spacing: 0.04em; color: #8791A0; }
+.hd2-sc-empty { font-size: 10px; color: #8791A0; }
+.hd2-sc-list { margin-top: 4px; }
+.hd2-sc-row {
+  display: grid;
+  grid-template-columns: 7px 1fr auto auto;
+  align-items: center;
+  gap: 0 6px;
+  padding: 4px 2px 3px;
+  cursor: pointer;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+.hd2-sc-row:hover { background: rgba(255, 255, 255, 0.045); }
+.hd2-sc-dot { width: 6px; height: 6px; border-radius: 50% !important; }
+.hd2-sc-pname { font-size: 11.5px; font-weight: 600; color: #F0F1F3; letter-spacing: 0.02em; }
+.hd2-sc-pplayers { font-size: 10px; color: #8791A0; font-variant-numeric: tabular-nums; }
+.hd2-sc-ppct { min-width: 40px; text-align: right; font-size: 10px; color: #E1E4E8; font-variant-numeric: tabular-nums; }
+.hd2-sc-ppct-own { color: #8791A0; font-size: 9px; }
+.hd2-sc-track { grid-column: 1 / -1; height: 2px; margin-top: 3px; background: rgba(255, 255, 255, 0.07); }
+.hd2-sc-fill { display: block; height: 100%; }
+
+/* ---- major order ---- */
+.hd2-order {
+  margin-bottom: 10px;
+  padding: 9px 10px 8px;
+  border: 1px solid rgba(255, 233, 0, 0.24);
+  background: linear-gradient(180deg, rgba(255, 233, 0, 0.05) 0%, rgba(255, 233, 0, 0) 70%), #090C12;
+}
+.hd2-order-head { display: flex; align-items: center; gap: 6px; }
+.hd2-order-ico { width: 14px; height: 14px; color: #FFE900; }
+.hd2-order-title {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #FFE900;
+  text-transform: uppercase;
+}
+.hd2-countdown {
+  flex: none;
+  padding: 2px 6px;
+  background: #FFE900;
+  color: #0A0B0E;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hd2-order-brief { margin: 6px 0 5px; font-size: 11px; line-height: 1.5; color: #CDD2D9; }
+.hd2-task { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; padding: 2px 0; font-size: 10.5px; }
+.hd2-check {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+.hd2-check-mark { visibility: hidden; font-size: 9px; line-height: 1; color: #0A0B0E; font-weight: 700; }
+.hd2-check-on { background: #FFE900; border-color: #FFE900; }
+.hd2-check-on .hd2-check-mark { visibility: visible; }
+.hd2-task-text { flex: 1; min-width: 0; color: #E8EAED; }
+.hd2-task-prog { flex: none; font-size: 9.5px; color: #8791A0; font-variant-numeric: tabular-nums; }
+.hd2-reward {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  color: #8791A0;
+}
+.hd2-reward-ico { width: 15px; height: 21px; }
+.hd2-reward-k { letter-spacing: 0.06em; text-transform: uppercase; }
+.hd2-reward-v { font-size: 13px; font-weight: 700; color: #FFE900; font-variant-numeric: tabular-nums; }
+.hd2-reward-u { letter-spacing: 0.04em; }
+
+/* ---- DSS additions for v2 ---- */
+.hd2-dss-rotline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 2px 0;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+}
+.hd2-dss-rotline .hd2-dss-rot-k { color: #8791A0; text-transform: uppercase; }
+.hd2-dss-rotline .hd2-dss-rot-v { color: #E6E7EA; font-variant-numeric: tabular-nums; }
+.hd2-dss-fxwrap { margin-top: 7px; }
+.hd2-dss-fxk {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8791A0;
+}
+.hd2-dss-fxk > b { color: #FFE900; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.hd2-dss-fx { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.hd2-dss-fxchip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  background: rgba(255, 233, 0, 0.055);
+  border-left: 2px solid #FFE900;
+  font-size: 10px;
+  color: #ECEEF1;
+  line-height: 1.3;
+}
+.hd2-dss-fxchip-off { opacity: 0.55; border-left-color: #6C7480; }
+.hd2-dss-fxdot { flex: none; width: 4px; height: 4px; border-radius: 50% !important; background: #FFE900; }
+.hd2-dss-fxchip-off .hd2-dss-fxdot { background: #6C7480; }
+.hd2-dss-fxname { min-width: 0; }
+.hd2-dss-sub { margin-top: 9px; font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; color: #8791A0; }
+
+/* ---- fronts ---- */
+.hd2-row { cursor: default; }
+.hd2-rowdef { margin-top: 2px; }
+
+/* ---- overlay tweaks for the canvas map ---- */
+.hd2-overlay-panel { position: relative; }
+.hd2-detail-float {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 7;
+  width: 300px;
+  max-height: 82%;
+  overflow: auto;
+  background: rgba(7, 10, 16, 0.96);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+body:not([data-ds-dark-theme]) .hd2-stat-v { color: #0C0D10; }
+body:not([data-ds-dark-theme]) .hd2-pc { background: #FFFFFF; }
+body:not([data-ds-dark-theme]) .hd2-pc-name,
+body:not([data-ds-dark-theme]) .hd2-pc-v,
+body:not([data-ds-dark-theme]) .hd2-sc-name,
+body:not([data-ds-dark-theme]) .hd2-sc-stat > b { color: #101216; }
+body:not([data-ds-dark-theme]) .hd2-sc { background: #FFFFFF; }
+body:not([data-ds-dark-theme]) .hd2-sc-pname { color: #14171C; }
+body:not([data-ds-dark-theme]) .hd2-order { background: #FFFFFF; }
+body:not([data-ds-dark-theme]) .hd2-order-brief,
+body:not([data-ds-dark-theme]) .hd2-task-text { color: #1C1F25; }
+body:not([data-ds-dark-theme]) .hd2-dss-fxchip { color: #14171C; }
+body:not([data-ds-dark-theme]) .hd2-detail-hint { color: #5B6470; }

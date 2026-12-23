@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Original hand-drawn star-and-laurel emblem for the DSH plugin manager. -->
+  <defs>
+    <path id="st" d="M0 -3L0.711 -0.979L2.853 -0.927L1.151 0.374L1.763 2.427L0 1.21L-1.763 2.427L-1.151 0.374L-2.853 -0.927L-0.711 -0.979Z"/>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0" stop-color="#182431"/>
+      <stop offset="0.62" stop-color="#0a0e15"/>
+      <stop offset="1" stop-color="#05070b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="22" fill="url(#bg)"/>
+  <rect x="3" y="3" width="122" height="122" rx="19" fill="none" stroke="#FFE900" stroke-opacity="0.5" stroke-width="2"/>
+  <g fill="#FFE900" opacity="0.45">
+    <circle cx="19" cy="24" r="1.1"/><circle cx="107" cy="31" r="1.3"/><circle cx="98" cy="107" r="1"/><circle cx="23" cy="103" r="1.2"/><circle cx="65" cy="12" r="0.9"/>
+  </g>
+  <g transform="translate(22 17) scale(1.5)">
+    <g fill="#FFE900">
+      <rect x="21" y="6.5" width="2.3" height="8"/>
+      <rect x="24.2" y="4" width="2.3" height="10.5"/>
+      <rect x="27.4" y="1.8" width="2.3" height="12.7"/>
+      <rect x="30.6" y="4" width="2.3" height="10.5"/>
+      <rect x="33.8" y="6.5" width="2.3" height="8"/>
+    </g>
+    <g fill="none" stroke="#FFE900" stroke-width="2" stroke-linecap="round">
+      <path d="M12 43.5C4.5 35 4 21.5 10.5 12.5"/>
+      <path d="M7.6 41.5C1.6 33 1.6 22.5 6.6 15.5"/>
+      <path d="M44 43.5C51.5 35 52 21.5 45.5 12.5"/>
+      <path d="M48.4 41.5C54.4 33 54.4 22.5 49.4 15.5"/>
+    </g>
+    <path fill="#FFE900" fill-rule="evenodd" d="M12.5 26.5A15 15 0 1 0 42.5 26.5A15 15 0 1 0 12.5 26.5ZM17.5 17L23.5 15.3L26.7 19.3L24.5 23.3L19.5 24.3L16.5 20.9ZM21.7 27.1L25.7 26.1L26.7 32.1L23.7 37.1L20.7 34.1ZM30.5 19.1L36.5 20.1L38.5 26.1L34.5 33.1L30.5 31.1L29.5 25.1Z"/>
+    <g fill="#FFE900">
+      <use href="#st" x="11.5" y="47.5"/>
+      <use href="#st" x="18.1" y="47.5"/>
+      <use href="#st" x="24.7" y="47.5"/>
+      <use href="#st" x="31.3" y="47.5"/>
+      <use href="#st" x="37.9" y="47.5"/>
+      <use href="#st" x="44.5" y="47.5"/>
+    </g>
+  </g>
+</svg>

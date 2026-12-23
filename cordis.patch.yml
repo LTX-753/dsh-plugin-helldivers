@@ -1,0 +1,5 @@
+# Bundle layer: inserts the Helldivers theme (Host proxy + Client overlay).
+# `id` is the row id in the profile; `name` resolves to this package's exports.
+- insert:
+    - id: ui-theme-helldivers
+      name: dsh-plugin-helldivers

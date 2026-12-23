@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# extracted game assets — regenerated locally by scripts/prepare-icons.py
+# (the curated icons are already inlined into lib/client.js at build time)
+art/raw/
+art/icons/
+art/sheet-icons.png
+
+# extraction tooling (filediver CLI) and derived tables / caches
+tools/
+
+# design mocks and reference screenshots
+reference/
+_v1/
+
+# dev artefacts
+_shot-*.png
+_preview.html
+*.log
+.DS_Store
+Thumbs.db
+
+# legacy local build (old hand-installed copy); canonical build is scripts/build.mjs
+build-theme.ps1
+*.tgz

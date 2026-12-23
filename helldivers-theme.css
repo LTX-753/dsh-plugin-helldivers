@@ -1,0 +1,215 @@
+/* ============================================================================
+   HELLDIVERS 2 — SUPER EARTH THEME (V2 · research-calibrated)
+   ----------------------------------------------------------------------------
+   Palette calibrated against the Helldivers II art direction:
+     • Super Earth yellow  #FFE900  — the flag/logo/UI accent
+     • Alert red-orange    #E8462F  — danger, Automaton hostiles
+     • Cool charcoal       #0C0D10 → #1E2026 — the near-black cockpit
+     • Off-white           #F2F2F4 — command text
+     • Steel blue          #4E9BD8 — friendly/info
+   Light mode = a cool "briefing dossier" paper. Dark mode = the cockpit.
+   ========================================================================== */
+
+/* ---- 1.1 STATIC PALETTE — LIGHT (cool briefing paper) ---- */
+html body {
+  --dsw-static-deepseek-50:  #FFF9C4;
+  --dsw-static-deepseek-100: #FFF176;
+  --dsw-static-deepseek-200: #FFEE58;
+  --dsw-static-deepseek-300: #FFEB3B;
+  --dsw-static-deepseek-400: #FFE900;
+  --dsw-static-deepseek-450: #F5DE00;
+  --dsw-static-deepseek-500: #E8CE00;
+  --dsw-static-deepseek-600: #C9B100;
+  --dsw-static-deepseek-700-delete: #A08E00;
+  --dsw-static-deepseek-800: #6E6200;
+  --dsw-static-deepseek-900: #3A3400;
+
+  --dsw-static-blue-50:  #E9F3FB;
+  --dsw-static-blue-50p: #E6F1FA;
+  --dsw-static-blue-75:  #DFECF8;
+  --dsw-static-blue-100: #D2E5F5;
+  --dsw-static-blue-300: #9CC6EC;
+  --dsw-static-blue-400: #6FAFE2;
+  --dsw-static-blue-450: #5FA6DE;
+  --dsw-static-blue-500: #4E9BD8;
+  --dsw-static-blue-600: #3F7FAF;
+  --dsw-static-blue-800: #315E80;
+  --dsw-static-blue-900: #234259;
+  --dsw-static-blue-950: #182C3B;
+
+  --dsw-static-green-100: #E3F6D8;
+  --dsw-static-green-400: #86D86A;
+  --dsw-static-green-500: #63C24A;
+  --dsw-static-green-900: #23441B;
+
+  --dsw-static-amber-100: #FFEEC9;
+  --dsw-static-amber-400: #FFC04D;
+  --dsw-static-amber-500: #FFA100;
+  --dsw-static-amber-600: #E08A0E;
+  --dsw-static-amber-900: #4A2E06;
+
+  --dsw-static-red-50:  #FDECEA;
+  --dsw-static-red-100: #FBD2CE;
+  --dsw-static-red-400: #F26A5A;
+  --dsw-static-red-500: #E8462F;
+  --dsw-static-red-600: #D42E1B;
+  --dsw-static-red-900: #55130C;
+
+  --dsw-static-neutral-00:   #FFFFFF;
+  --dsw-static-neutral-50:   #F7F6F3;
+  --dsw-static-neutral-100:  #ECE9E4;
+  --dsw-static-neutral-150:  #E3E0DA;
+  --dsw-static-neutral-200:  #D5D2CA;
+  --dsw-static-neutral-250:  #C7C3B9;
+  --dsw-static-neutral-300:  #AFAC9F;
+  --dsw-static-neutral-400:  #8B887B;
+  --dsw-static-neutral-500:  #716E63;
+  --dsw-static-neutral-550:  #5F5C52;
+  --dsw-static-neutral-600:  #4E4B42;
+  --dsw-static-neutral-700:  #3A3831;
+  --dsw-static-neutral-800:  #292723;
+  --dsw-static-neutral-850:  #1D1B18;
+  --dsw-static-neutral-900:  #12110E;
+  --dsw-static-neutral-1000: #000000;
+
+  --dsw-static-neutral-bluish-00:   #FFFFFF;
+  --dsw-static-neutral-bluish-50:   #F7F8FA;
+  --dsw-static-neutral-bluish-60:   #F3F4F7;
+  --dsw-static-neutral-bluish-75:   #EDEFF3;
+  --dsw-static-neutral-bluish-100:  #E4E7EC;
+  --dsw-static-neutral-bluish-150:  #DADDE4;
+  --dsw-static-neutral-bluish-200:  #CBD0D9;
+  --dsw-static-neutral-bluish-300:  #AFB4BF;
+  --dsw-static-neutral-bluish-400:  #8B909B;
+  --dsw-static-neutral-bluish-500:  #737882;
+  --dsw-static-neutral-bluish-600:  #5A5F68;
+  --dsw-static-neutral-bluish-700:  #43474F;
+  --dsw-static-neutral-bluish-750:  #33373E;
+  --dsw-static-neutral-bluish-800:  #25282E;
+  --dsw-static-neutral-bluish-850:  #1A1C21;
+  --dsw-static-neutral-bluish-875:  #121317;
+  --dsw-static-neutral-bluish-900:  #0D0E11;
+  --dsw-static-neutral-bluish-950:  #08090B;
+  --dsw-static-neutral-bluish-1000: #000000;
+
+  --dsw-alias-brand-primary: #E8CE00;
+  --dsw-alias-brand-text: #8A7600;
+  --dsw-alias-brand-primary-invert: #0C0D10;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #E8CE00;
+  --dsw-alias-button-primary-fill: #FFE900;
+  --dsw-alias-button-primary-hover: #F0D900;
+  --dsw-alias-button-primary-dimmed: #FFF3A8;
+  --dsw-alias-button-info-fill: #FFE900;
+  --dsw-alias-button-info-hover: #F0D900;
+  --dsw-alias-label-primary-foreground: #0C0D10;
+  --dsw-alias-state-business-primary: #B08A00;
+  --dsw-alias-state-business-tertiary: #FFF3A8;
+  --dsw-alias-interactive-bg-hover-accent: rgba(232, 206, 0, 0.14);
+  --dsw-specific-sidebar-nav-item-active-accent: #E8CE00;
+}
+
+/* ---- 1.2 STATIC PALETTE — DARK (the cockpit) ---- */
+html body[data-ds-dark-theme] {
+  --dsw-static-deepseek-50:  #FFF9C4;
+  --dsw-static-deepseek-100: #FFF176;
+  --dsw-static-deepseek-200: #FFEE58;
+  --dsw-static-deepseek-300: #FFEB3B;
+  --dsw-static-deepseek-400: #FFE900;
+  --dsw-static-deepseek-450: #F5DE00;
+  --dsw-static-deepseek-500: #E8CE00;
+  --dsw-static-deepseek-600: #C9B100;
+  --dsw-static-deepseek-700-delete: #A08E00;
+  --dsw-static-deepseek-800: #6E6200;
+  --dsw-static-deepseek-900: #3A3400;
+
+  --dsw-static-blue-50:  #E9F3FB;
+  --dsw-static-blue-50p: #E6F1FA;
+  --dsw-static-blue-75:  #DFECF8;
+  --dsw-static-blue-100: #D2E5F5;
+  --dsw-static-blue-300: #9CC6EC;
+  --dsw-static-blue-400: #6FAFE2;
+  --dsw-static-blue-450: #5FA6DE;
+  --dsw-static-blue-500: #4E9BD8;
+  --dsw-static-blue-600: #3F7FAF;
+  --dsw-static-blue-800: #315E80;
+  --dsw-static-blue-900: #234259;
+  --dsw-static-blue-950: #182C3B;
+
+  --dsw-static-green-100: #E3F6D8;
+  --dsw-static-green-400: #86D86A;
+  --dsw-static-green-500: #63C24A;
+  --dsw-static-green-900: #23441B;
+
+  --dsw-static-amber-100: #FFEEC9;
+  --dsw-static-amber-400: #FFC04D;
+  --dsw-static-amber-500: #FFA100;
+  --dsw-static-amber-600: #E08A0E;
+  --dsw-static-amber-900: #4A2E06;
+
+  --dsw-static-red-50:  #FDECEA;
+  --dsw-static-red-100: #FBD2CE;
+  --dsw-static-red-400: #F26A5A;
+  --dsw-static-red-500: #E8462F;
+  --dsw-static-red-600: #D42E1B;
+  --dsw-static-red-900: #55130C;
+
+  --dsw-static-neutral-00:   #FFFFFF;
+  --dsw-static-neutral-50:   #F2F2F4;
+  --dsw-static-neutral-100:  #C7C8CC;
+  --dsw-static-neutral-150:  #B5B7BB;
+  --dsw-static-neutral-200:  #A4A6AB;
+  --dsw-static-neutral-250:  #929499;
+  --dsw-static-neutral-300:  #82848A;
+  --dsw-static-neutral-400:  #61646C;
+  --dsw-static-neutral-500:  #494C55;
+  --dsw-static-neutral-550:  #41444C;
+  --dsw-static-neutral-600:  #3A3D45;
+  --dsw-static-neutral-700:  #2E3138;
+  --dsw-static-neutral-800:  #1E2026;
+  --dsw-static-neutral-850:  #18191E;
+  --dsw-static-neutral-900:  #0F1013;
+  --dsw-static-neutral-1000: #000000;
+
+  --dsw-static-neutral-bluish-00:   #FFFFFF;
+  --dsw-static-neutral-bluish-50:   #F2F2F4;
+  --dsw-static-neutral-bluish-60:   #E6E6E8;
+  --dsw-static-neutral-bluish-75:   #D8D9DC;
+  --dsw-static-neutral-bluish-100:  #C7C8CC;
+  --dsw-static-neutral-bluish-150:  #B5B7BB;
+  --dsw-static-neutral-bluish-200:  #A4A6AB;
+  --dsw-static-neutral-bluish-300:  #82848A;
+  --dsw-static-neutral-bluish-400:  #61646C;
+  --dsw-static-neutral-bluish-500:  #494C55;
+  --dsw-static-neutral-bluish-600:  #3A3D45;
+  --dsw-static-neutral-bluish-700:  #2E3138;
+  --dsw-static-neutral-bluish-750:  #25272E;
+  --dsw-static-neutral-bluish-800:  #1E2026;
+  --dsw-static-neutral-bluish-850:  #18191E;
+  --dsw-static-neutral-bluish-875:  #131418;
+  --dsw-static-neutral-bluish-900:  #0F1013;
+  --dsw-static-neutral-bluish-950:  #0C0D10;
+  --dsw-static-neutral-bluish-1000: #000000;
+
+  --dsw-alias-brand-primary: #FFE900;
+  --dsw-alias-brand-text: #FFE900;
+  --dsw-alias-brand-primary-invert: #0C0D10;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #FFE900;
+  --dsw-alias-button-primary-fill: #FFE900;
+  --dsw-alias-button-primary-hover: #FFF24D;
+  --dsw-alias-button-primary-dimmed: #6E6200;
+  --dsw-alias-button-info-fill: #FFE900;
+  --dsw-alias-button-info-hover: #FFF24D;
+  --dsw-alias-label-primary-foreground: #0C0D10;
+  --dsw-alias-state-business-primary: #FFE900;
+  --dsw-alias-state-business-tertiary: #3A3400;
+  --dsw-alias-interactive-bg-hover-accent: rgba(255, 233, 0, 0.14);
+  --dsw-specific-sidebar-nav-item-active-accent: #FFE900;
+}
+
+/* Yellow-tinted scrollbar thumbs */
+html body {
+  --dsw-alias-scrollbar-bg-l1: #3A3D28;
+  --dsw-alias-scrollbar-bg-l2: #4A4D32;
+  --dsw-alias-scrollbar-hover-l1: #8A7A00;
+  --dsw-alias-scrollbar-hover-l2: #8A7A00;
+}

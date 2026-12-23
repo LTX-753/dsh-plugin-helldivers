@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Helldivers galactic war HUD",
+    "description": "Turns DeepSeek Harness into a Helldivers 2 war room: a canvas galaxy map whose territory is coloured per faction (west = Automaton, east = Terminids, south = Illuminate), the four war-wide totals, the Major Order with its countdown and tasks, Democracy Space Station effects, active fronts and clickable sector / planet dossiers. A Super Earth orb floats at the bottom-right of the shell — click it to open the war screen. War data is read from the public Helldivers 2 API through this plugin's own host route (/helldivers-war/data); no personal data is sent anywhere. Turn the plugin off to restore the stock look and remove the orb."
+  }
+}

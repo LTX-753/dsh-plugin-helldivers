@@ -1,0 +1,151 @@
+/* ============================================================================
+   HELLDIVERS 2 — PART 2: UI STYLE (V3 · durable, stable selectors only)
+   ----------------------------------------------------------------------------
+   Research-calibrated: condensed industrial type (Rajdhani), angular
+   cut-corner surfaces, uppercase tracked command labels, chamfered primary
+   buttons, dot-grid + vignette HUD texture, and hazard-stripe accents.
+
+   DURABILITY RULE: this sheet must survive frontend rebuilds, so it uses ONLY
+   stable hooks — design-token names, element selectors, and 'html'/'body'
+   pseudo-elements. Build-hashed CSS-module classes (e.g. '_primary_xxxx_38')
+   are content-hashed and change on every rebuild; the one hashed rule below is
+   a pure progressive enhancement that silently no-ops when the hash moves.
+   ========================================================================== */
+
+/* ---- 2.1 Typography: condensed industrial / military face ---- */
+/* Declared on 'body' (not ':root'): a body-level declaration outranks the
+   inherited ':root' value for body's whole subtree regardless of source order. */
+body {
+  --dsw-font-family: "Rajdhani", "Bahnschrift", "Arial Narrow",
+    "Roboto Condensed", "Segoe UI", sans-serif;
+  --ds-font-family-code: "Cascadia Code", "JetBrains Mono", Consolas,
+    "SF Mono", Menlo, monospace;
+  letter-spacing: 0.01em;
+}
+
+/* Headings read as stencilled command text; top headers carry the HD2 slant */
+h1, h2, h3, h4, h5, h6 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+h1, h2 {
+  font-style: italic;
+}
+
+/* ---- 2.2 Shape: angular, cut-corner surfaces ---- */
+* {
+  border-radius: 2px !important;
+}
+
+/* Keep genuinely circular controls round */
+[class*="dot"],
+[class*="Dot"],
+[class*="avatar"],
+[class*="Avatar"],
+[class*="spinner"],
+[class*="Spinner"],
+[class*="circle"],
+[class*="Circle"],
+input[type="radio"] {
+  border-radius: 50% !important;
+}
+
+/* ---- 2.3 Chrome: uppercase tracked action labels ---- */
+button {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* User-authored search snippets keep their original case */
+button[class*="searchResult"] {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+input,
+select {
+  letter-spacing: 0.02em;
+}
+
+/* ---- 2.4 HUD atmosphere: dot-grid + vignette ---- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 233, 0, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+}
+
+/* ---- 2.5 Hazard accents (stable hooks, no build hashes) ---- */
+/* Super Earth hazard stripe pinned to the top of the viewport */
+html::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFE900 0 9px,
+    #0C0D10 9px 18px
+  );
+}
+
+/* Sidebar brand row: tracked command text (element-level, hash-independent) */
+body > div button[class*="rand"],
+body > div [class*="brand"] {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+/* ---- 2.6 Primary action: chamfered Super Earth button with HUD glow ---- */
+/* Progressive enhancement keyed on the current build hash. If a later rebuild
+   changes the suffix the rule simply stops matching — nothing breaks. */
+._primary_cfgyt_38,
+._primary_kz6gm_38 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  clip-path: polygon(
+    9px 0,
+    100% 0,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    0 100%,
+    0 9px
+  );
+  filter: drop-shadow(0 0 6px rgba(255, 233, 0, 0.28));
+}
+
+._primary_cfgyt_38:hover:not(:disabled),
+._primary_kz6gm_38:hover:not(:disabled) {
+  filter: drop-shadow(0 0 12px rgba(255, 233, 0, 0.5));
+}
+
+/* ---- 2.7 Focus ring: yellow HUD outline ---- */
+:focus-visible {
+  outline: 1px solid #FFE900 !important;
+  outline-offset: 1px;
+}
